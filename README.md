@@ -394,10 +394,10 @@ als trigger, of de ophaaldagen in de gezinsagenda.
 
 ## Getest
 
-Afvalkalender NL draait in een echte installatie op **Home Assistant Core 2026.11.3**, met versie
-**1.11.5** geïnstalleerd via de Marketplace (HACS). Na een herstart draait alles stabiel. Daarnaast
-draaien bij elke wijziging automatische tests en de validatie van Home Assistant en HACS (zie
-"Kwaliteit").
+Afvalkalender NL draait in een echte installatie op **Home Assistant Core 2026.12.0** (Home Assistant
+OS), met versie **1.11.5** geïnstalleerd via de Marketplace (HACS). De updates slagen en er staan geen
+reparatiemeldingen. Daarnaast draaien bij elke wijziging automatische tests en de validatie van Home
+Assistant en HACS (zie "Kwaliteit").
 
 ## Kwaliteit
 
