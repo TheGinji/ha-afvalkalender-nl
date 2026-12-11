@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
@@ -50,6 +51,25 @@ async def async_setup_entry(
         [NextPickupSensor(coordinator, entry), LastUpdateSensor(coordinator, entry)]
     )
     _add_new_types()
+
+    # A waste type that left the API (e.g. Gft after its last pickup of the year) keeps its
+    # sensor after a restart too: it says that the new calendar is awaited instead of vanishing.
+    registry = er.async_get(hass)
+    own = {f"{entry.entry_id}_next_pickup", f"{entry.entry_id}_last_update"}
+    gone = list(
+        dict.fromkeys(
+            item.original_name
+            for item in er.async_entries_for_config_entry(registry, entry.entry_id)
+            if item.domain == "sensor"
+            and item.unique_id not in own
+            and item.original_name
+            and item.original_name not in known
+        )
+    )
+    if gone:
+        known.update(gone)
+        async_add_entities(TrashTypeSensor(coordinator, entry, name) for name in gone)
+
     # A new waste type (e.g. Grofvuil) may show up later in the calendar
     entry.async_on_unload(coordinator.async_add_listener(_add_new_types))
 

@@ -109,6 +109,30 @@ async def test_waiting_text_is_dutch_when_home_assistant_is_dutch(
     assert gft.attributes["days_text"] == "Wacht op nieuwe kalender"
 
 
+async def test_type_that_left_the_api_keeps_its_sensor_after_a_restart(
+    hass: HomeAssistant, init_integration, mock_fetch
+) -> None:
+    entry = init_integration
+    gft = entity_id(hass, "sensor", entry, "gft")
+    assert hass.states.get(gft).state == "2026-10-27"
+
+    # Gft is no longer in the API answer and the entry is set up again, like after a restart
+    mock_fetch.return_value = {name: dates for name, dates in PICKUPS.items() if name != "Gft"}
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    state = hass.states.get(gft)
+    assert state.state == "unknown"
+    assert state.attributes["waste_type"] == "Gft"
+    assert state.attributes["days_until"] is None
+    assert state.attributes["days_text"] == "Waiting for new calendar"
+    assert state.attributes["upcoming_dates"] == []
+
+    # The other types are not affected
+    papier = hass.states.get(entity_id(hass, "sensor", entry, "papier"))
+    assert papier.state == "2026-10-27"
+
+
 async def test_new_waste_type_gets_a_sensor(
     hass: HomeAssistant, init_integration, mock_fetch
 ) -> None:
