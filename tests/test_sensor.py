@@ -84,12 +84,29 @@ async def test_sensors_without_upcoming_pickups(
     gft = hass.states.get(entity_id(hass, "sensor", entry, "gft"))
     assert gft.state == "unknown"
     assert gft.attributes["days_until"] is None
-    assert gft.attributes["days_text"] is None
+    assert gft.attributes["days_text"] == "Waiting for new calendar"
     assert gft.attributes["upcoming_dates"] == []
 
     next_pickup = hass.states.get(entity_id(hass, "sensor", entry, "next_pickup"))
     assert next_pickup.state == "unknown"
+    assert next_pickup.attributes["days_text"] == "Waiting for new calendar"
     assert next_pickup.attributes["waste_types"] == []
+
+
+async def test_waiting_text_is_dutch_when_home_assistant_is_dutch(
+    hass: HomeAssistant, init_integration, freezer
+) -> None:
+    entry = init_integration
+    hass.config.language = "nl"
+
+    freezer.move_to("2027-01-01 12:00:00+00:00")
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    gft = hass.states.get(entity_id(hass, "sensor", entry, "gft"))
+    assert gft.state == "unknown"
+    assert gft.attributes["days_until"] is None
+    assert gft.attributes["days_text"] == "Wacht op nieuwe kalender"
 
 
 async def test_new_waste_type_gets_a_sensor(

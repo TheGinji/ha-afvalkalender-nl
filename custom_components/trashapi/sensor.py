@@ -89,11 +89,15 @@ class TrashBaseSensor(CoordinatorEntity[TrashApiCoordinator], SensorEntity):
     def _today() -> date:
         return dt_util.now().date()
 
-    def _days_text(self, days: int | None) -> str | None:
-        """Readable countdown: Vandaag / Morgen / Over N dagen (English when HA is not Dutch)."""
-        if days is None:
-            return None
+    def _days_text(self, days: int | None) -> str:
+        """Readable countdown: Vandaag / Morgen / Over N dagen (English when HA is not Dutch).
+
+        Without a known pickup (typically around the new year, before the API has the new
+        calendar) it says that the new calendar is awaited, so a card does not show an empty tile.
+        """
         dutch = str(self.hass.config.language).lower().startswith("nl")
+        if days is None:
+            return "Wacht op nieuwe kalender" if dutch else "Waiting for new calendar"
         if days <= 0:
             return "Vandaag" if dutch else "Today"
         if days == 1:
