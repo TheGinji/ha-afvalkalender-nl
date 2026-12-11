@@ -127,13 +127,17 @@ De sensoren van twee adressen, getoond in gewone entiteitenkaarten van Home Assi
 </table>
 
 `days_text` is een leesbare tekst: `Vandaag`, `Morgen` of `Over 4 dagen` (Engels als Home Assistant
-niet op Nederlands staat: `Today`, `Tomorrow`, `In 4 days`).
+niet op Nederlands staat: `Today`, `Tomorrow`, `In 4 days`). Is er nog geen volgende datum bekend,
+dan staat er `Wacht op nieuwe kalender` (Engels: `Waiting for new calendar`).
 
 De exacte entity_id's staan onder Instellingen → Apparaten & services → Entiteiten.
 
-Verdwijnt een afvalsoort uit de API (bijvoorbeeld omdat de bron een foutieve regel corrigeert), dan
-blijft de bijbehorende sensor als "niet beschikbaar" achter. Verwijder hem dan onder Instellingen →
-Entiteiten. Komt de soort terug, dan wordt de sensor vanzelf opnieuw aangemaakt.
+Heeft een afvalsoort geen volgende ophaaldatum meer in de API (bijvoorbeeld omdat de laatste
+ophaling van het jaar geweest is, of omdat de bron een foutieve regel corrigeert), dan blijft de
+sensor bestaan zonder datum ("onbekend"). De kaart en het attribuut `days_text` tonen dan "Wacht op
+nieuwe kalender". Zodra de API weer een datum geeft, staat die er vanzelf weer. Wil je de sensor niet
+meer, verwijder hem dan onder Instellingen → Entiteiten. Komt de soort terug, dan wordt de sensor
+vanzelf opnieuw aangemaakt.
 
 ### Hoe worden de gegevens ververst?
 
@@ -340,8 +344,9 @@ als trigger, of de ophaaldagen in de gezinsagenda.
   hieronder, met het tijdstip erbij.
 - **"Geen ophaaldata gevonden" bij het toevoegen of herconfigureren.** Controleer de postcode (zonder
   spatie), het huisnummer en de plaatsnaam via de link hierboven.
-- **Een afvalsoort is weg of "niet beschikbaar".** Verwijder de oude sensor onder Instellingen →
-  Entiteiten (zie "Entiteiten").
+- **Een afvalsoort staat op "Wacht op nieuwe kalender" of "onbekend".** De API heeft dan geen
+  volgende datum, meestal rond de jaarwisseling. Het lost vanzelf op zodra de nieuwe kalender er is.
+  Wil je de sensor niet meer, verwijder hem dan onder Instellingen → Entiteiten (zie "Entiteiten").
 - **De kaart toont een foutmelding.** Zie de tips bij "Dashboardkaart met containers".
 - **De deksel heeft niet de kleur die ik koos.** Controleer of het een hex-kleur is, zoals `#6f767d`.
   Kleurnamen zoals `grey` worden genegeerd.
@@ -371,7 +376,7 @@ als trigger, of de ophaaldagen in de gezinsagenda.
   als de bron wordt aangepast. Ophalingen op aanvraag (bijvoorbeeld grofvuil) staan er alleen in als
   de API ze levert.
 - Er zijn alleen **datums, geen tijdstippen**. Rond de **jaarwisseling** kan het even duren voordat de
-  nieuwe kalender beschikbaar is; de laatst bekende gegevens blijven dan zichtbaar.
+  nieuwe kalender beschikbaar is. Soorten zonder volgende datum tonen dan "Wacht op nieuwe kalender".
 - Gegevens worden periodiek opgehaald; er zijn **geen directe updates**. Met de knop **Nu verversen**
   haal je ze op wanneer je wilt.
 - De **deksel-kleuren** van de kaart zijn een standaard en kloppen niet voor elke gemeente. Pas ze aan
